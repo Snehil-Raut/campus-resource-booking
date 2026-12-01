@@ -6,7 +6,7 @@ from fastapi.responses import JSONResponse
 from app.core.config import settings
 from app.core.exceptions import AppException
 from app.core.logging_config import setup_logging
-from app.routers import health  # Import router file
+from app.routers import health, rooms  # Import router file
 
 app = FastAPI(title=settings.app_name)
 
@@ -32,3 +32,4 @@ async def root():
 
 
 app.include_router(health.router)
+app.include_router(rooms.router)
