@@ -6,6 +6,7 @@ from fastapi.responses import JSONResponse
 from app.core.config import settings
 from app.core.exceptions import AppException
 from app.core.logging_config import setup_logging
+from app.routers import health  # Import router file
 
 app = FastAPI(title=settings.app_name)
 
@@ -28,3 +29,6 @@ async def app_exception_handler(request: Request, exc: AppException):
 @app.get("/")
 async def root():
     return {"message": "Hello World"}
+
+
+app.include_router(health.router)
