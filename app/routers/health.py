@@ -5,5 +5,5 @@ router = APIRouter(tags=["Health"])
 
 
 @router.get("/health")
-async def HealthCheck():
+async def healthcheck():
     return {"status": "ok"}
