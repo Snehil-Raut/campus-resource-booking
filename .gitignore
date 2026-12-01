@@ -1,0 +1,17 @@
+*.pyc
+AGENTS.md
+*.log
+# Virtual environment
+.venv/
+venv/
+
+# Environment variables and secrets
+.env
+.env.*
+
+# Ruff cache
+.ruff_cache/
+
+# Python cache
+__pycache__/
+*.py[cod]
