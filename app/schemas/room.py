@@ -16,3 +16,12 @@ class RoomCreate(RoomBase):
 class RoomResponse(RoomBase):
     id: int
     is_active: bool
+
+
+class RoomUpdate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+    name: str | None = Field(default=None, min_length=3)
+    location: str | None = Field(default=None, min_length=3)
+    capacity: int | None = Field(default=None, gt=0)
+    description: str | None = None
+    is_active: bool | None = None

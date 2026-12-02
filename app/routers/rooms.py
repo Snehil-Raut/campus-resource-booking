@@ -1,7 +1,7 @@
-from fastapi import APIRouter, status, HTTPException
+from fastapi import APIRouter, status
 
-from app.schemas.room import RoomCreate, RoomResponse
 from app.core.exceptions import NotFoundError
+from app.schemas.room import RoomCreate, RoomResponse, RoomUpdate
 
 # API Router
 router = APIRouter(tags=["Rooms"])
@@ -14,7 +14,6 @@ rooms = [
         "capacity": 10,
         "is_active": True,
     },
-
     {
         "id": 2,
         "name": "Conference Room B",
@@ -22,14 +21,13 @@ rooms = [
         "capacity": 100,
         "is_active": True,
     },
-
     {
         "id": 3,
         "name": "Conference Room C",
         "location": "Library",
         "capacity": 120,
         "is_active": True,
-    }
+    },
 ]
 
 
@@ -37,6 +35,7 @@ rooms = [
 @router.get("/rooms", response_model=list[RoomResponse])
 async def get_rooms():
     return rooms
+
 
 # GET: Single room info
 @router.get("/rooms/{room_id}", response_model=RoomResponse)
@@ -46,9 +45,7 @@ async def get_single_room(room_id: int):
         if room["id"] == room_id:
             return room
 
-    raise NotFoundError(f"room {room_id} NOT FOUND")
-
-
+    raise NotFoundError(f"ROOM {room_id} NOT FOUND")
 
 
 # POST: Create a new room
@@ -58,3 +55,16 @@ async def create_room(new_room: RoomCreate):
     room_dict = {"id": new_id, **new_room.model_dump(), "is_active": True}
     rooms.append(room_dict)
     return room_dict
+
+
+# PATCH: To update few changes
+@router.patch("/rooms/{room_id}", response_model=RoomResponse)
+async def patch_room(room_id: int, room_update: RoomUpdate):
+
+    for room in rooms:
+        if room["id"] == room_id:
+            update_room = room_update.model_dump(exclude_unset=True, exclude_none=True)
+            room.update(update_room)
+            return room
+
+    raise NotFoundError(f"ROOM {room_id} NOT FOUND")
