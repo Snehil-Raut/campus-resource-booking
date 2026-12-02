@@ -1,6 +1,7 @@
-from fastapi import APIRouter, status
+from fastapi import APIRouter, status, HTTPException
 
 from app.schemas.room import RoomCreate, RoomResponse
+from app.core.exceptions import NotFoundError
 
 # API Router
 router = APIRouter(tags=["Rooms"])
@@ -12,6 +13,22 @@ rooms = [
         "location": "Library",
         "capacity": 10,
         "is_active": True,
+    },
+
+    {
+        "id": 2,
+        "name": "Conference Room B",
+        "location": "ENG Bldg",
+        "capacity": 100,
+        "is_active": True,
+    },
+
+    {
+        "id": 3,
+        "name": "Conference Room C",
+        "location": "Library",
+        "capacity": 120,
+        "is_active": True,
     }
 ]
 
@@ -20,6 +37,18 @@ rooms = [
 @router.get("/rooms", response_model=list[RoomResponse])
 async def get_rooms():
     return rooms
+
+# GET: Single room info
+@router.get("/rooms/{room_id}", response_model=RoomResponse)
+async def get_single_room(room_id: int):
+
+    for room in rooms:
+        if room["id"] == room_id:
+            return room
+
+    raise NotFoundError(f"room {room_id} NOT FOUND")
+
+
 
 
 # POST: Create a new room
