@@ -1,6 +1,6 @@
 [tool.ruff]
 line-length = 88
-exclude = [".venv", "venv"]
+exclude = [".venv", "venv", "alembic/versions"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I"]
