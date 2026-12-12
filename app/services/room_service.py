@@ -1,73 +1,73 @@
 from app.core.exceptions import NotFoundError
 from app.schemas.room import RoomCreate, RoomUpdate
-
-rooms = [
-    {
-        "id": 1,
-        "name": "Conference Room A",
-        "location": "Library",
-        "capacity": 10,
-        "is_active": True,
-    },
-    {
-        "id": 2,
-        "name": "Conference Room B",
-        "location": "ENG Bldg",
-        "capacity": 100,
-        "is_active": True,
-    },
-    {
-        "id": 3,
-        "name": "Conference Room C",
-        "location": "Library",
-        "capacity": 120,
-        "is_active": True,
-    },
-]
-
+from sqlalchemy.orm import Session
+from app.models.room import Room
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
+from app.core.exceptions import ConflictError
 
 # Helper function
-def get_room_or_404(room_id: int) -> dict:
+def get_room_or_404(room_id: int, db: Session) -> Room:
+    statement = select(Room).where(Room.id == room_id)
+    room = db.execute(statement).scalar_one_or_none()
+    if room is None:
+        raise NotFoundError(f"Room {room_id} NOT FOUND")
 
-    for room in rooms:
-        if room["id"] == room_id:
-            return room
-
-    raise NotFoundError(f"ROOM {room_id} NOT FOUND")
+    return room
 
 
 # GET all rooms
 def get_all_rooms_service(
+    db: Session,
     location: str | None = None,
     min_capacity: int | None = None,
     limit: int = 10,
-):
+) -> list[Room]: 
+   
+    statement = select(Room)
+    if location is not None:
+        statement = statement.where(Room.location.ilike(f"%{location}%"))
 
-    result = rooms
+    if min_capacity is not None:
+        statement = statement.where(Room.capacity >= min_capacity)
 
-    if location:
-        result = [
-            room for room in result if room["location"].lower() == location.lower()
-        ]
-
-    if min_capacity:
-        result = [room for room in result if room["capacity"] >= min_capacity]
-
-    return result[:limit]
+    statement = statement.order_by(Room.id).limit(limit)
+    return db.scalars(statement).all()
 
 
 # PATCH: Update few changes
-def update_room_service(room_id: int, room_update: RoomUpdate):
+def update_room_service(room_id: int, room_update: RoomUpdate, db: Session):
 
-    room = get_room_or_404(room_id)
-    update_room = room_update.model_dump(exclude_unset=True, exclude_none=True)
-    room.update(update_room)
+    room = get_room_or_404(room_id, db)
+    changes = room_update.model_dump(exclude_unset=True, exclude_none=True)
+
+    for field, value in changes.items():
+        setattr(room, field, value)
+
+    try:
+        db.commit()
+    except IntegrityError as e:
+        db.rollback()
+        raise ConflictError("Room name already exists. Please use unique room name") from e
+
+    db.refresh(room)
+
     return room
 
 
 # Create a New Room
-def create_room_service(new_room: RoomCreate):
-    new_id = max((room["id"] for room in rooms), default=0) + 1
-    room_dict = {"id": new_id, **new_room.model_dump(), "is_active": True}
-    rooms.append(room_dict)
-    return room_dict
+def create_room_service(new_room: RoomCreate,  db: Session):
+
+    data = new_room.model_dump()
+
+    room = Room(**data)
+    db.add(room)
+    try:
+        db.commit()
+    except IntegrityError as e:
+        db.rollback()
+        raise ConflictError("Room name already exists. Please use unique room name") from e
+
+    db.refresh(room)
+
+    return room
