@@ -16,7 +16,7 @@ logger = logging.getLogger(__name__)
 logger.info("Logging initialized from external file")
 
 
-# Devloper raises this error 
+# Devloper raises this error
 # This is the error occurs when there is any issue inside the app.
 # eg: room not found
 @app.exception_handler(AppException)
