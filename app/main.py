@@ -16,7 +16,9 @@ logger = logging.getLogger(__name__)
 logger.info("Logging initialized from external file")
 
 
-# Devloper raises this error
+# Devloper raises this error 
+# This is the error occurs when there is any issue inside the app.
+# eg: room not found
 @app.exception_handler(AppException)
 async def app_exception_handler(request: Request, exc: AppException):
     return JSONResponse(
@@ -29,6 +31,7 @@ async def app_exception_handler(request: Request, exc: AppException):
 
 
 # FastAPI raises this error automatically
+# Gives user a clean error msg when data is invalid
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(request: Request, exc: RequestValidationError):
 

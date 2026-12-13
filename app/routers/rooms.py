@@ -1,11 +1,10 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Query, status, Depends
-
-from app.schemas.room import RoomCreate, RoomResponse, RoomUpdate
-from app.db.session import get_db
+from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
+from app.db.session import get_db
+from app.schemas.room import RoomCreate, RoomResponse, RoomUpdate
 from app.services.room_service import (
     create_room_service,
     get_all_rooms_service,

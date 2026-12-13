@@ -1,10 +1,11 @@
-from app.core.exceptions import NotFoundError
-from app.schemas.room import RoomCreate, RoomUpdate
-from sqlalchemy.orm import Session
-from app.models.room import Room
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
-from app.core.exceptions import ConflictError
+from sqlalchemy.orm import Session
+
+from app.core.exceptions import ConflictError, NotFoundError
+from app.models.room import Room
+from app.schemas.room import RoomCreate, RoomUpdate
+
 
 # Helper function
 def get_room_or_404(room_id: int, db: Session) -> Room:
@@ -22,8 +23,8 @@ def get_all_rooms_service(
     location: str | None = None,
     min_capacity: int | None = None,
     limit: int = 10,
-) -> list[Room]: 
-   
+) -> list[Room]:
+
     statement = select(Room)
     if location is not None:
         statement = statement.where(Room.location.ilike(f"%{location}%"))
@@ -48,7 +49,9 @@ def update_room_service(room_id: int, room_update: RoomUpdate, db: Session):
         db.commit()
     except IntegrityError as e:
         db.rollback()
-        raise ConflictError("Room name already exists. Please use unique room name") from e
+        raise ConflictError(
+            "Room name already exists. Please use unique room name"
+        ) from e
 
     db.refresh(room)
 
@@ -56,7 +59,7 @@ def update_room_service(room_id: int, room_update: RoomUpdate, db: Session):
 
 
 # Create a New Room
-def create_room_service(new_room: RoomCreate,  db: Session):
+def create_room_service(new_room: RoomCreate, db: Session):
 
     data = new_room.model_dump()
 
@@ -66,7 +69,9 @@ def create_room_service(new_room: RoomCreate,  db: Session):
         db.commit()
     except IntegrityError as e:
         db.rollback()
-        raise ConflictError("Room name already exists. Please use unique room name") from e
+        raise ConflictError(
+            "Room name already exists. Please use unique room name"
+        ) from e
 
     db.refresh(room)
 
