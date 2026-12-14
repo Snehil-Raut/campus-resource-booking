@@ -6,8 +6,10 @@ from sqlalchemy.orm import Session
 from app.db.session import get_db
 from app.schemas.booking import BookingCreate, BookingResponse
 from app.services.booking_service import (
+    cancel_booking_service,
     create_booking_service,
     get_all_bookings_service,
+    get_booking_or_404,
 )
 
 # API Router
@@ -22,9 +24,21 @@ def get_bookings(
     return get_all_bookings_service(db, limit)
 
 
+# Get single bookings
+@router.get("/bookings/{booking_id}", response_model=BookingResponse)
+def get_single_booking(booking_id: int, db: Session = Depends(get_db)):
+    return get_booking_or_404(booking_id, db)
+
+
 # Create a new Booking
 @router.post(
     "/bookings", status_code=status.HTTP_201_CREATED, response_model=BookingResponse
 )
 def create_booking(new_booking: BookingCreate, db: Session = Depends(get_db)):
     return create_booking_service(new_booking, db)
+
+
+# PATCH: Cancel booking
+@router.patch("/bookings/{booking_id}/cancel", response_model=BookingResponse)
+def cancel_booking(booking_id: int, db: Session = Depends(get_db)):
+    return cancel_booking_service(booking_id, db)

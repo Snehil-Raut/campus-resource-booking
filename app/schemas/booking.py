@@ -1,6 +1,12 @@
 from datetime import datetime
+from enum import Enum
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
+
+
+class BookingStatus(str, Enum):
+    CONFIRMED = "confirmed"
+    CANCELLED = "cancelled"
 
 
 class BookingBase(BaseModel):
