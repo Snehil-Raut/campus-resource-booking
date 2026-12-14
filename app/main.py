@@ -7,7 +7,7 @@ from fastapi.responses import JSONResponse
 from app.core.config import settings
 from app.core.exceptions import AppException
 from app.core.logging_config import setup_logging
-from app.routers import health, rooms
+from app.routers import bookings, health, rooms
 
 app = FastAPI(title=settings.app_name)
 
@@ -16,7 +16,7 @@ logger = logging.getLogger(__name__)
 logger.info("Logging initialized from external file")
 
 
-# Devloper raises this error
+# Developer raises this error
 # This is the error occurs when there is any issue inside the app.
 # eg: room not found
 @app.exception_handler(AppException)
@@ -61,3 +61,4 @@ async def root():
 
 app.include_router(health.router)
 app.include_router(rooms.router)
+app.include_router(bookings.router)
