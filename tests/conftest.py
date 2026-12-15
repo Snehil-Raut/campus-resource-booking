@@ -34,6 +34,7 @@ def client():
         conn.execute(text("TRUNCATE bookings, rooms, users RESTART IDENTITY"))
     app.dependency_overrides.clear()
 
+
 @pytest.fixture
 def booking_data(client):
     db = TestSessionLocal()
@@ -44,10 +45,10 @@ def booking_data(client):
     user_id = user.id
     db.close()
 
-    response = client.post("/rooms" , json={"name": "Conference Room A", "location": "Library", "capacity": 10})
+    response = client.post(
+        "/rooms",
+        json={"name": "Conference Room A", "location": "Library", "capacity": 10},
+    )
     room = response.json()
     assert response.status_code == 201
-    return {
-        "user_id": user_id,
-        "room_id": room["id"]
-    }
+    return {"user_id": user_id, "room_id": room["id"]}

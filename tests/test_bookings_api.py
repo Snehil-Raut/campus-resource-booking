@@ -1,5 +1,6 @@
 from datetime import datetime, timedelta, timezone
 
+
 def test_create_booking(client, booking_data):
     body = {
         "user_id": booking_data["user_id"],
@@ -11,6 +12,7 @@ def test_create_booking(client, booking_data):
     response = client.post("/bookings", json=body)
     assert response.status_code == 201
     assert response.json()["status"] == "confirmed"
+
 
 def test_overlap_bookings_rejected(client, booking_data):
 
@@ -37,6 +39,7 @@ def test_overlap_bookings_rejected(client, booking_data):
     assert overlap_response.status_code == 409
     assert overlap_response.json()["error"] == "Room already booked for this time"
 
+
 def test_back_to_back_booking_allowed(client, booking_data):
 
     # body 1 - normal 10 to 11 booking
@@ -62,6 +65,7 @@ def test_back_to_back_booking_allowed(client, booking_data):
     assert back_to_back_response.status_code == 201
     assert back_to_back_response.json()["status"] == "confirmed"
 
+
 def test_booking_missing_room_returns_404(client, booking_data):
     body = {
         "user_id": booking_data["user_id"],
@@ -72,6 +76,7 @@ def test_booking_missing_room_returns_404(client, booking_data):
     response = client.post("/bookings", json=body)
     assert response.status_code == 404
     assert response.json()["error"] == f"Room {body['room_id']} NOT FOUND"
+
 
 def test_booking_in_past_returns_400(client, booking_data):
     past_time = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat()
@@ -84,6 +89,7 @@ def test_booking_in_past_returns_400(client, booking_data):
     response = client.post("/bookings", json=body)
     assert response.status_code == 400
     assert response.json()["error"] == "Booking must be in the future"
+
 
 def test_cancel_twice_returns_400(client, booking_data):
     body = {
@@ -101,7 +107,11 @@ def test_cancel_twice_returns_400(client, booking_data):
     # cancel again with rejection 400
     second_response = client.patch(f"/bookings/{booking_id}/cancel")
     assert second_response.status_code == 400
-    assert second_response.json()["error"] == f"Booking is already cancelled for ID: {booking_id}"
+    assert (
+        second_response.json()["error"]
+        == f"Booking is already cancelled for ID: {booking_id}"
+    )
+
 
 def test_cancel_then_rebook_same_slot(client, booking_data):
     body = {
