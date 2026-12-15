@@ -1,5 +1,7 @@
 # Campus Resource Booking System
 
+[![CI](https://github.com/Snehil-Raut/campus-resource-booking/actions/workflows/ci.yml/badge.svg)](https://github.com/Snehil-Raut/campus-resource-booking/actions/workflows/ci.yml)
+
 A backend API for booking campus study rooms. Students can reserve rooms and
 cancel their bookings. The database guarantees that two confirmed bookings for
 the same room can never overlap, even when requests arrive at the same moment.
