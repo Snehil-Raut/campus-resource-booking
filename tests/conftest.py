@@ -38,7 +38,7 @@ def client():
 @pytest.fixture
 def booking_data(client):
     db = TestSessionLocal()
-    user = User(full_name="Snehil", email="test_email@gmail.com")
+    user = User(full_name="Snehil", email="test_email@gmail.com", hashed_password="password123")
     db.add(user)
     db.commit()
     db.refresh(user)

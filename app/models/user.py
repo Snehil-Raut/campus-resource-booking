@@ -12,3 +12,4 @@ class User(Base):
     email: Mapped[str] = mapped_column(String(200), unique=True)
     role: Mapped[str] = mapped_column(String(20), server_default="student")
     is_active: Mapped[bool] = mapped_column(server_default=true())
+    hashed_password: Mapped[str] = mapped_column(String(255))
