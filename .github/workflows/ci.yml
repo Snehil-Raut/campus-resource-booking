@@ -1,10 +1,59 @@
 name: CI
 
-on: [push]
+on:
+  push:
+  pull_request:
 
 jobs:
   test:
     runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: campus_booking_test   # name conftest.py expects
+        ports:
+          - 5432:5432
+        # wait till postgres is ready
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    
+    env:
+      APP_NAME: Campus Booking CI
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_NAME: campus_booking_test
+      DB_HOST: localhost
+      DB_PORT: 5432
+
     steps:
-      - name: Say hello
-        run: echo "Hello from GitHub Actions"
+      - name: Check out code
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Lint (Ruff)
+        run: ruff check .
+
+      - name: Check formatting (Ruff)
+        run: ruff format --check .
+
+      - name: Create tables (Alembic)
+        run: alembic upgrade head            # tables + the overlap constraint
+
+      - name: Run tests
+        run: pytest -v
