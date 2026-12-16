@@ -29,3 +29,8 @@ class BusinessRuleError(AppException):
 class ServiceUnavailableError(AppException):
     def __init__(self, message: str):
         super().__init__(message, 503)
+
+
+class UnauthorizedError(AppException):
+    def __init__(self, message: str):
+        super().__init__(message, 401)
