@@ -21,15 +21,21 @@ router = APIRouter(tags=["Bookings"])
 # Get: All bookings
 @router.get("/bookings", response_model=list[BookingResponse])
 def get_bookings(
-    db: Session = Depends(get_db), limit: Annotated[int, Query(ge=1, le=100)] = 10
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+    limit: Annotated[int, Query(ge=1, le=100)] = 10,
 ):
-    return get_all_bookings_service(db, limit)
+    return get_all_bookings_service(current_user, db, limit)
 
 
 # Get single bookings
 @router.get("/bookings/{booking_id}", response_model=BookingResponse)
-def get_single_booking(booking_id: int, db: Session = Depends(get_db)):
-    return get_booking_or_404(booking_id, db)
+def get_single_booking(
+    booking_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    return get_booking_or_404(booking_id, current_user, db)
 
 
 # Create a new Booking
@@ -48,5 +54,9 @@ def create_booking(
 
 # PATCH: Cancel booking
 @router.patch("/bookings/{booking_id}/cancel", response_model=BookingResponse)
-def cancel_booking(booking_id: int, db: Session = Depends(get_db)):
-    return cancel_booking_service(booking_id, db)
+def cancel_booking(
+    booking_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    return cancel_booking_service(booking_id, current_user, db)

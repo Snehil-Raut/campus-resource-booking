@@ -4,14 +4,25 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.core.exceptions import BusinessRuleError, ConflictError, NotFoundError
+from app.core.exceptions import (
+    BusinessRuleError,
+    ConflictError,
+    ForbiddenError,
+    NotFoundError,
+)
 from app.models.booking import Booking
+from app.models.user import User
 from app.schemas.booking import BookingCreate, BookingStatus
 from app.services.room_service import get_room_or_404
 
 
+def check_booking_access(booking: Booking, current_user: User) -> None:
+    if (booking.user_id != current_user.id) and (current_user.role != "admin"):
+        raise ForbiddenError("You do not have access for bookings")
+
+
 def create_booking_service(
-    new_booking: BookingCreate, current_user, db: Session
+    new_booking: BookingCreate, current_user: User, db: Session
 ) -> Booking:
 
     # first check if room is exists
@@ -42,25 +53,31 @@ def create_booking_service(
     return booking
 
 
-def get_all_bookings_service(db: Session, limit: int = 10) -> list[Booking]:
+def get_all_bookings_service(
+    current_user: User, db: Session, limit: int = 10
+) -> list[Booking]:
 
     statement = select(Booking)
+    if current_user.role != "admin":
+        statement = statement.where(Booking.user_id == current_user.id)
 
     statement = statement.order_by(Booking.id).limit(limit)
     return db.scalars(statement).all()
 
 
-def get_booking_or_404(booking_id: int, db: Session) -> Booking:
+def get_booking_or_404(booking_id: int, current_user: User, db: Session) -> Booking:
     statement = select(Booking).where(Booking.id == booking_id)
     booking = db.execute(statement).scalar_one_or_none()
+
     if booking is None:
         raise NotFoundError(f"Booking id: {booking_id} NOT FOUND")
 
+    check_booking_access(booking, current_user)
     return booking
 
 
-def cancel_booking_service(booking_id: int, db: Session) -> Booking:
-    booking = get_booking_or_404(booking_id, db)
+def cancel_booking_service(booking_id: int, current_user: User, db: Session) -> Booking:
+    booking = get_booking_or_404(booking_id, current_user, db)
 
     # Prevent redundant cancellations
     if booking.status == BookingStatus.CANCELLED:
