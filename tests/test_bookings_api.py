@@ -133,3 +133,23 @@ def test_cancel_then_rebook_same_slot(client, booking_data):
     )
     assert second_response.status_code == 201
     assert second_response.json()["status"] == "confirmed"
+
+
+def test_student_cannot_cancel_other_users_booking(
+    client, booking_data, other_user_header
+):
+    body = {
+        "room_id": booking_data["room_id"],
+        "start_time": "2030-01-15T10:00:00+00:00",
+        "end_time": "2030-01-15T11:00:00+00:00",
+    }
+    response = client.post("/bookings", json=body, headers=booking_data["headers"])
+    assert response.status_code == 201
+    booking_id = response.json()["id"]
+
+    # Different user will try to cancel the booking
+    new_response = client.patch(
+        f"/bookings/{booking_id}/cancel", headers=other_user_header
+    )
+    assert new_response.status_code == 403
+    assert new_response.json()["error"] == "You do not have access for bookings"

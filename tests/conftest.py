@@ -61,3 +61,23 @@ def booking_data(client):
     room = response.json()
     assert response.status_code == 201
     return {"room_id": room["id"], "headers": headers}
+
+
+@pytest.fixture
+def other_user_header(client):
+    user_body = {
+        "full_name": "Other student",
+        "email": "other_test@email.com",
+        "password": "password1234",
+    }
+
+    client.post("/auth/register", json=user_body)
+
+    # log in - get the tokken -- data as login in form
+    login = client.post(
+        "/auth/login",
+        data={"username": user_body["email"], "password": user_body["password"]},
+    )
+    token = login.json()["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
+    return headers
