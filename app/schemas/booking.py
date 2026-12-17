@@ -10,7 +10,6 @@ class BookingStatus(str, Enum):
 
 
 class BookingBase(BaseModel):
-    user_id: int = Field(gt=0)
     room_id: int = Field(gt=0)
     start_time: AwareDatetime
     end_time: AwareDatetime
@@ -26,6 +25,7 @@ class BookingCreate(BookingBase):
 
 class BookingResponse(BookingBase):
     id: int
+    user_id: int
     status: str
     created_at: datetime
     model_config = ConfigDict(from_attributes=True)

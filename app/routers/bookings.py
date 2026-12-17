@@ -3,7 +3,9 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
+from app.core.dependencies import get_current_user
 from app.db.session import get_db
+from app.models.user import User
 from app.schemas.booking import BookingCreate, BookingResponse
 from app.services.booking_service import (
     cancel_booking_service,
@@ -32,10 +34,16 @@ def get_single_booking(booking_id: int, db: Session = Depends(get_db)):
 
 # Create a new Booking
 @router.post(
-    "/bookings", status_code=status.HTTP_201_CREATED, response_model=BookingResponse
+    "/bookings",
+    status_code=status.HTTP_201_CREATED,
+    response_model=BookingResponse,
 )
-def create_booking(new_booking: BookingCreate, db: Session = Depends(get_db)):
-    return create_booking_service(new_booking, db)
+def create_booking(
+    new_booking: BookingCreate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    return create_booking_service(new_booking, current_user, db)
 
 
 # PATCH: Cancel booking

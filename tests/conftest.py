@@ -6,7 +6,6 @@ from sqlalchemy.orm import sessionmaker
 from app.core.config import settings
 from app.db.session import get_db
 from app.main import app
-from app.models.user import User
 
 TEST_DATABASE_URL = f"postgresql+psycopg://{settings.db_user}:{settings.db_password}@{settings.db_host}:{settings.db_port}/campus_booking_test"
 
@@ -37,20 +36,28 @@ def client():
 
 @pytest.fixture
 def booking_data(client):
-    db = TestSessionLocal()
-    user = User(
-        full_name="Snehil", email="test_email@gmail.com", hashed_password="password123"
-    )
-    db.add(user)
-    db.commit()
-    db.refresh(user)
-    user_id = user.id
-    db.close()
+    # sign-in via API
+    user_body = {
+        "full_name": "Test student",
+        "email": "test@email.com",
+        "password": "password123",
+    }
 
+    client.post("/auth/register", json=user_body)
+
+    # log in - get the tokken -- data as login in form
+    login = client.post(
+        "/auth/login",
+        data={"username": user_body["email"], "password": user_body["password"]},
+    )
+    token = login.json()["access_token"]
+
+    # token in headers
+    headers = {"Authorization": f"Bearer {token}"}
     response = client.post(
         "/rooms",
         json={"name": "Conference Room A", "location": "Library", "capacity": 10},
     )
     room = response.json()
     assert response.status_code == 201
-    return {"user_id": user_id, "room_id": room["id"]}
+    return {"room_id": room["id"], "headers": headers}

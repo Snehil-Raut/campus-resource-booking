@@ -6,12 +6,13 @@ from sqlalchemy.orm import Session
 
 from app.core.exceptions import BusinessRuleError, ConflictError, NotFoundError
 from app.models.booking import Booking
-from app.models.user import User
 from app.schemas.booking import BookingCreate, BookingStatus
 from app.services.room_service import get_room_or_404
 
 
-def create_booking_service(new_booking: BookingCreate, db: Session) -> Booking:
+def create_booking_service(
+    new_booking: BookingCreate, current_user, db: Session
+) -> Booking:
 
     # first check if room is exists
     room = get_room_or_404(new_booking.room_id, db)
@@ -19,14 +20,6 @@ def create_booking_service(new_booking: BookingCreate, db: Session) -> Booking:
     # check the status
     if not room.is_active:
         raise BusinessRuleError("Room is not available for booking")
-
-    # check if user is present
-    user = db.get(User, new_booking.user_id)
-    if user is None:
-        raise NotFoundError(f"User with id: {new_booking.user_id} not found")
-
-    if not user.is_active:
-        raise BusinessRuleError("User account is inactive to book the room.")
 
     # Only future booking allowed
     now = datetime.now(timezone.utc)
@@ -36,7 +29,7 @@ def create_booking_service(new_booking: BookingCreate, db: Session) -> Booking:
 
     # Extract the data and save to Db
     data = new_booking.model_dump()
-    booking = Booking(**data)
+    booking = Booking(**data, user_id=current_user.id)
     db.add(booking)
     try:
         db.commit()
