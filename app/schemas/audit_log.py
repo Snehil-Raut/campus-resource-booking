@@ -1,5 +1,8 @@
-from pydantic import BaseModel, ConfigDict
 from datetime import datetime
+
+from pydantic import BaseModel, ConfigDict
+
+
 class AuditLogResponse(BaseModel):
     id: int
     actor_user_id: int

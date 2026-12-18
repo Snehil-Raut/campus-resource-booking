@@ -7,7 +7,7 @@ from fastapi.responses import JSONResponse
 from app.core.config import settings
 from app.core.exceptions import AppException
 from app.core.logging_config import setup_logging
-from app.routers import auth, bookings, health, rooms, audit_logs
+from app.routers import audit_logs, auth, bookings, health, rooms
 
 app = FastAPI(title=settings.app_name)
 
