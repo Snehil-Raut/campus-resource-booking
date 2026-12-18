@@ -1,7 +1,10 @@
-from app.db.base import Base
-from sqlalchemy.orm import Mapped, mapped_column
-from sqlalchemy import DateTime, ForeignKey, String, func
 from datetime import datetime
+
+from sqlalchemy import DateTime, ForeignKey, String, func
+from sqlalchemy.orm import Mapped, mapped_column
+
+from app.db.base import Base
+
 
 class AuditLog(Base):
     __tablename__ = "audit_logs"

@@ -30,7 +30,9 @@ def client():
         yield c
 
     with test_engine.begin() as conn:
-        conn.execute(text("TRUNCATE bookings, rooms, users, audit_logs RESTART IDENTITY"))
+        conn.execute(
+            text("TRUNCATE bookings, rooms, users, audit_logs RESTART IDENTITY")
+        )
     app.dependency_overrides.clear()
 
 
@@ -95,7 +97,7 @@ def admin_headers(client):
 
     client.post("/auth/register", json=user_body)
 
-    # Every user starts with default student, 
+    # Every user starts with default student,
     # so with this promote to admin directly in the DB
     with test_engine.begin() as conn:
         conn.execute(

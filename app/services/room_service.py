@@ -1,11 +1,13 @@
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
-from app.models.user import User
+
 from app.core.exceptions import ConflictError, NotFoundError
 from app.models.room import Room
+from app.models.user import User
 from app.schemas.room import RoomCreate, RoomUpdate
 from app.services.audit_service import create_auditlog_service
+
 
 # Helper function
 def get_room_or_404(room_id: int, db: Session) -> Room:
@@ -37,7 +39,9 @@ def get_all_rooms_service(
 
 
 # PATCH: Update few changes
-def update_room_service(room_id: int, room_update: RoomUpdate, current_user: User, db: Session) -> Room:
+def update_room_service(
+    room_id: int, room_update: RoomUpdate, current_user: User, db: Session
+) -> Room:
 
     room = get_room_or_404(room_id, db)
     changes = room_update.model_dump(exclude_unset=True, exclude_none=True)

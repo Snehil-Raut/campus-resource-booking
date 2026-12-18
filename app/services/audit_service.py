@@ -1,8 +1,12 @@
-from app.models.audit_log import AuditLog
-from app.models.user import User
 from sqlalchemy.orm import Session
 
-def create_auditlog_service(actor: User, action: str, targettype: str, targetid: int, db: Session) -> None:
+from app.models.audit_log import AuditLog
+from app.models.user import User
+
+
+def create_auditlog_service(
+    actor: User, action: str, targettype: str, targetid: int, db: Session
+) -> None:
 
     audit_entry = AuditLog(
         actor_user_id=actor.id,
