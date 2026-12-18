@@ -104,9 +104,7 @@ In `/docs`, the **Authorize** button does steps 2 and 3 for you.
 A missing or invalid token returns `401`. A valid token without permission for
 the action returns `403`.
 
-This diagram shows how the files work together, from login to a protected request:
-
-![Flowchart of login and protected requests: the auth router and service issue a JWT, then get_current_user, require_admin and the ownership check control access to bookings, rooms and audit logs](docs/auth-flow.png)
+See the [authentication and authorization flowchart](docs/auth-flow.png).
 
 Example booking request. The booking belongs to the logged-in user, so the body
 has no user ID:
