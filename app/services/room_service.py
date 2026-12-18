@@ -1,11 +1,11 @@
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
-
+from app.models.user import User
 from app.core.exceptions import ConflictError, NotFoundError
 from app.models.room import Room
 from app.schemas.room import RoomCreate, RoomUpdate
-
+from app.services.audit_service import create_auditlog_service
 
 # Helper function
 def get_room_or_404(room_id: int, db: Session) -> Room:
@@ -37,7 +37,7 @@ def get_all_rooms_service(
 
 
 # PATCH: Update few changes
-def update_room_service(room_id: int, room_update: RoomUpdate, db: Session):
+def update_room_service(room_id: int, room_update: RoomUpdate, current_user: User, db: Session) -> Room:
 
     room = get_room_or_404(room_id, db)
     changes = room_update.model_dump(exclude_unset=True, exclude_none=True)
@@ -46,6 +46,8 @@ def update_room_service(room_id: int, room_update: RoomUpdate, db: Session):
         setattr(room, field, value)
 
     try:
+        db.flush()
+        create_auditlog_service(current_user, "room.updated", "room", room.id, db)
         db.commit()
     except IntegrityError as e:
         db.rollback()
@@ -59,13 +61,15 @@ def update_room_service(room_id: int, room_update: RoomUpdate, db: Session):
 
 
 # Create a New Room
-def create_room_service(new_room: RoomCreate, db: Session):
+def create_room_service(new_room: RoomCreate, current_user: User, db: Session) -> Room:
 
     data = new_room.model_dump()
 
     room = Room(**data)
     db.add(room)
     try:
+        db.flush()
+        create_auditlog_service(current_user, "room.created", "room", room.id, db)
         db.commit()
     except IntegrityError as e:
         db.rollback()

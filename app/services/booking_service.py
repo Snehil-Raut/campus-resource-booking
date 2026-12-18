@@ -14,7 +14,7 @@ from app.models.booking import Booking
 from app.models.user import User
 from app.schemas.booking import BookingCreate, BookingStatus
 from app.services.room_service import get_room_or_404
-
+from app.services.audit_service import create_auditlog_service
 
 def check_booking_access(booking: Booking, current_user: User) -> None:
     if (booking.user_id != current_user.id) and (current_user.role != "admin"):
@@ -43,6 +43,9 @@ def create_booking_service(
     booking = Booking(**data, user_id=current_user.id)
     db.add(booking)
     try:
+        db.flush()
+        create_auditlog_service(current_user, "booking.created", "booking", booking.id, db)
+
         db.commit()
     except IntegrityError as e:
         db.rollback()
@@ -85,6 +88,7 @@ def cancel_booking_service(booking_id: int, current_user: User, db: Session) -> 
 
     # update the booking status
     booking.status = BookingStatus.CANCELLED
+    create_auditlog_service(current_user, "booking.cancelled", "booking", booking.id, db)
     db.commit()
     db.refresh(booking)
-    return booking
+    return booking  
