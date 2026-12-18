@@ -8,6 +8,7 @@ from app.db.session import SQLALCHEMY_DATABASE_URL
 from app.models.booking import Booking  # noqa: F401
 from app.models.room import Room  # noqa: F401
 from app.models.user import User  # noqa: F401
+from app.models.audit_log import AuditLog # noqa: F401
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

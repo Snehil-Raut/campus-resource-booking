@@ -30,7 +30,7 @@ def client():
         yield c
 
     with test_engine.begin() as conn:
-        conn.execute(text("TRUNCATE bookings, rooms, users RESTART IDENTITY"))
+        conn.execute(text("TRUNCATE bookings, rooms, users, audit_logs RESTART IDENTITY"))
     app.dependency_overrides.clear()
 
 
