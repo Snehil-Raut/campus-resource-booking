@@ -3,6 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
+from app.core.dependencies import require_admin
 from app.db.session import get_db
 from app.schemas.room import RoomCreate, RoomResponse, RoomUpdate
 from app.services.room_service import (
@@ -35,12 +36,21 @@ def get_single_room(room_id: int, db: Session = Depends(get_db)):
 
 
 # PATCH: To update few changes
-@router.patch("/rooms/{room_id}", response_model=RoomResponse)
+@router.patch(
+    "/rooms/{room_id}",
+    dependencies=[Depends(require_admin)],
+    response_model=RoomResponse,
+)
 def patch_room(room_id: int, room_update: RoomUpdate, db: Session = Depends(get_db)):
     return update_room_service(room_id, room_update, db)
 
 
 # POST: Create a new room
-@router.post("/rooms", status_code=status.HTTP_201_CREATED, response_model=RoomResponse)
+@router.post(
+    "/rooms",
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_admin)],
+    response_model=RoomResponse,
+)
 def create_room(new_room: RoomCreate, db: Session = Depends(get_db)):
     return create_room_service(new_room, db)

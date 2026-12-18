@@ -35,7 +35,7 @@ def client():
 
 
 @pytest.fixture
-def booking_data(client):
+def booking_data(client, admin_headers):
     # sign-in via API
     user_body = {
         "full_name": "Test student",
@@ -56,6 +56,7 @@ def booking_data(client):
     headers = {"Authorization": f"Bearer {token}"}
     response = client.post(
         "/rooms",
+        headers=admin_headers,
         json={"name": "Conference Room A", "location": "Library", "capacity": 10},
     )
     room = response.json()
@@ -72,6 +73,35 @@ def other_user_header(client):
     }
 
     client.post("/auth/register", json=user_body)
+
+    # log in - get the tokken -- data as login in form
+    login = client.post(
+        "/auth/login",
+        data={"username": user_body["email"], "password": user_body["password"]},
+    )
+    token = login.json()["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
+    return headers
+
+
+# giving booking_data admin header - to make changes to bookings
+@pytest.fixture
+def admin_headers(client):
+    user_body = {
+        "full_name": "Admin User",
+        "email": "admin@email.com",
+        "password": "password1234",
+    }
+
+    client.post("/auth/register", json=user_body)
+
+    # Every user starts with default student, 
+    # so with this promote to admin directly in the DB
+    with test_engine.begin() as conn:
+        conn.execute(
+            text("UPDATE users SET role='admin' WHERE email = :email"),
+            {"email": user_body["email"]},
+        )
 
     # log in - get the tokken -- data as login in form
     login = client.post(

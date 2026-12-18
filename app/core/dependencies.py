@@ -27,3 +27,10 @@ def get_current_user(
         raise ForbiddenError("User account is inactive")
 
     return existing_user
+
+
+def require_admin(user: User = Depends(get_current_user)) -> User:
+    if user.role != "admin":
+        raise ForbiddenError("Admin rights required")
+
+    return user
