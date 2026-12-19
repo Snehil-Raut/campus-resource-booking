@@ -31,7 +31,10 @@ def client():
 
     with test_engine.begin() as conn:
         conn.execute(
-            text("TRUNCATE bookings, rooms, users, audit_logs RESTART IDENTITY")
+            text(
+                "TRUNCATE bookings, rooms, users, audit_logs, notifications "
+                "RESTART IDENTITY"
+            )
         )
     app.dependency_overrides.clear()
 

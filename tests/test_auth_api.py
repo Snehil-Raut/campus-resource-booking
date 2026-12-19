@@ -22,6 +22,7 @@ def test_register_duplicate_email_returns_409(client):
     assert second_response.status_code == 409
     assert second_response.json()["error"] == "Email used is already registered"
 
+
 def test_login_wrong_password_returns_401(client):
     body = {
         "full_name": "TestName",
