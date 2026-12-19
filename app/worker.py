@@ -16,11 +16,10 @@ logger = logging.getLogger(__name__)
 
 MAX_ATTEMPTS = 3
 
+
 def send_notification(notification: Notification) -> None:
-    logger.info(
-        "Sending %s for booking %s", notification.type, notification.booking_id
-    )
-    
+    logger.info("Sending %s for booking %s", notification.type, notification.booking_id)
+
 
 def process_pending_notifications(db: Session) -> None:
     statement = select(Notification).where(Notification.status == "pending")
